@@ -9,9 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/checkin.js"></script>
-  <script src="../js/astronomy.browser.min.js"></script>
-  <script src="../js/thai-engine.js"></script>
-  <script src="../js/planet-transits-data.js"></script>
+  <script src="../js/thai-astro-engine.js"></script>
+  <script src="../js/thai-astro-ui.js"></script>
   <style>
     body { padding-bottom:80px; }
     .page-header { display:flex; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); background:rgba(13,8,32,0.9); backdrop-filter:blur(12px); position:sticky; top:0; z-index:100; }
@@ -30,29 +29,60 @@
     .inp { flex:1; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:12px 10px; color:white; font-size:14px; font-family:'Sarabun',sans-serif; outline:none; }
     .inp:focus { border-color:#d4af37; }
     .no-time-note { font-size:11px; color:rgba(255,255,255,0.3); margin-top:8px; line-height:1.6; }
-    .coin-box { background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.2); border-radius:16px; padding:14px; margin-bottom:16px; text-align:center; }
-    .coin-text { font-size:13px; color:#d4af37; margin-bottom:4px; }
-    .coin-hint { font-size:11px; color:var(--dim); }
-    .btn-read { width:100%; background:linear-gradient(135deg,#b8860b,#d4af37); border:none; border-radius:16px; padding:16px; color:#1a1000; font-size:16px; font-weight:800; font-family:'Sarabun',sans-serif; cursor:pointer; margin-bottom:20px; letter-spacing:1px; }
+    .btn-read { width:100%; background:linear-gradient(135deg,#b8860b,#d4af37); border:none; border-radius:16px; padding:16px; color:#1a0e2e; font-size:16px; font-weight:800; font-family:'Sarabun',sans-serif; cursor:pointer; margin:6px 0 20px; }
     .btn-read:disabled { opacity:0.5; cursor:not-allowed; }
+    .sel2 { width:100%; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:12px; color:white; font-size:14px; font-family:'Sarabun',sans-serif; outline:none; }
+    .sel2 option, .sel option { color:#111; }
     #resultBox { display:none; }
-    .section-title { font-size:12px; color:#d4af37; font-weight:700; letter-spacing:1.5px; margin-bottom:12px; text-align:center; }
-    .planet-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:20px; }
-    .planet-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:12px; }
-    .planet-card.lagna { border-color:rgba(212,175,55,0.4); background:rgba(212,175,55,0.08); grid-column:1/-1; }
-    .planet-name { font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:4px; }
-    .planet-pos { font-size:14px; font-weight:700; color:white; }
-    .planet-card.lagna .planet-pos { font-size:18px; color:#d4af37; }
-    .planet-house { font-size:10px; color:#d4af37; margin-top:2px; }
-    .rerk-box { border-radius:16px; padding:16px; margin-bottom:20px; text-align:center; }
-    .rerk-name { font-size:18px; font-weight:800; color:white; margin-bottom:4px; }
-    .rerk-group { font-size:13px; font-weight:700; margin-bottom:8px; }
-    .rerk-desc { font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7; }
-    .reading-box { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:20px; padding:20px; margin-bottom:20px; }
-    .reading-text { font-size:14px; color:rgba(255,255,255,0.75); line-height:2.2; white-space:pre-wrap; }
-    .cursor { display:inline-block; width:2px; height:16px; background:#d4af37; margin-left:2px; animation:blink 0.8s infinite; vertical-align:middle; }
+    .section-title { font-size:12px; color:#d4af37; font-weight:700; letter-spacing:1.5px; margin:22px 0 12px; text-align:center; }
+    .birth-line { text-align:center; font-size:13px; color:#b9aedb; margin-bottom:14px; line-height:1.7; }
+    .solar-note { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:10px 14px; font-size:12px; color:#fbbf24; margin-bottom:14px; line-height:1.7; }
+    .ta-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .ta-chip { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; padding:10px 8px; text-align:center; display:flex; flex-direction:column; gap:3px; }
+    .ta-chip-l { font-size:10.5px; color:#b9aedb; }
+    .ta-chip-v { font-size:14px; font-weight:800; color:#d4af37; line-height:1.3; }
+    .ta-chip-s { font-size:10.5px; color:#b9aedb; }
+    .ta-table { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; overflow:hidden; margin-bottom:14px; }
+    .ta-row { display:grid; grid-template-columns:22px 62px 1fr 50px 54px; gap:4px; align-items:center; padding:8px 10px; border-bottom:1px solid #2e2156; font-size:12.5px; color:#f3eeff; }
+    .ta-row:last-child { border-bottom:none; }
+    .ta-row.head { background:#2e2156; color:#d4af37; font-size:11px; font-weight:700; }
+    .ta-num { color:#b9aedb; text-align:center; font-weight:700; }
+    .ta-num.gold { color:#d4af37; }
+    .ta-name { font-weight:700; }
+    .ta-deg, .ta-house { color:#b9aedb; font-size:11.5px; }
+    .ta-badges { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px; }
+    .ta-row.head .ta-badges { display:none; }
+    .ta-badges:empty { display:none; }
+    .ta-badge { font-size:10px; padding:1px 8px; border-radius:999px; border:1px solid #3a2d63; color:#b9aedb; }
+    .ta-badge.solid { background:rgba(212,175,55,0.18); border-color:rgba(212,175,55,0.5); color:#d4af37; }
+    .ta-nak { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; padding:12px 14px; margin-bottom:10px; text-align:center; }
+    .ta-nak-l { font-size:11px; color:#b9aedb; }
+    .ta-nak-v { font-size:17px; font-weight:800; color:#d4af37; margin:2px 0; }
+    .ta-nak-s { font-size:12px; color:#b9aedb; line-height:1.7; }
+    .ta-note { font-size:12px; color:#b9aedb; text-align:center; padding:10px; }
+    .ta-timeline { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; padding:6px 12px; margin-bottom:14px; }
+    .ta-tl { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid #2e2156; font-size:12.5px; color:#f3eeff; line-height:1.6; }
+    .ta-tl:last-child { border-bottom:none; }
+    .ta-tl-d { flex:0 0 78px; color:#d4af37; font-weight:700; }
+    .ta-tl-t i { font-style:normal; color:#b9aedb; }
+    .opt-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px; }
+    .opt { background:#1a1535; border:1px solid #3a2d63; border-radius:16px; padding:14px 12px; text-align:left; color:white; font-family:'Sarabun',sans-serif; cursor:pointer; }
+    .opt:disabled { opacity:0.5; cursor:not-allowed; }
+    .opt b { display:block; font-size:14px; margin-bottom:4px; }
+    .opt span { display:block; font-size:11.5px; color:#b9aedb; line-height:1.6; }
+    .opt em { display:inline-block; margin-top:8px; font-style:normal; font-size:12px; font-weight:800; color:#d4af37; }
+    .opt.best { border-color:rgba(212,175,55,0.6); background:rgba(212,175,55,0.07); }
+    .reading-box { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:20px; padding:18px; margin-top:14px; }
+    .rd-label { font-size:12px; color:#d4af37; font-weight:700; margin-bottom:10px; text-align:center; }
+    .rd-h { font-size:14px; font-weight:800; color:#d4af37; margin:16px 0 6px; }
+    .rd-h:first-of-type { margin-top:0; }
+    .rd-p { font-size:14px; color:rgba(255,255,255,0.78); line-height:2.1; white-space:pre-wrap; margin:0; }
+    .cursor { display:inline-block; width:2px; height:16px; background:#d4af37; margin-left:2px; vertical-align:middle; animation:blink 0.8s infinite; }
     @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
-    .solar-note { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:10px 14px; font-size:12px; color:rgba(245,158,11,0.8); margin-bottom:16px; text-align:center; }
+    .fu { display:flex; gap:8px; margin-top:14px; }
+    .fu input { flex:1; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:12px; color:white; font-size:14px; font-family:'Sarabun',sans-serif; outline:none; }
+    .fu button { background:#d4af37; border:none; border-radius:12px; padding:0 16px; font-weight:800; color:#1a0e2e; font-family:'Sarabun',sans-serif; cursor:pointer; }
+    .fu-ans { font-size:13.5px; color:rgba(255,255,255,0.75); line-height:2; margin-top:10px; white-space:pre-wrap; }
   </style>
 <style>:where(h1.page-title){margin:0;font-size:inherit;font-weight:inherit}</style>
 </head>
@@ -60,7 +90,7 @@
 
 <div class="page-header">
   <a href="/pages/horathai" class="back-btn">←</a>
-  <h1 class="page-title">🔯 ผูกดวงโหราศาสตร์ไทย</h1>
+  <h1 class="page-title">ผูกลัคนา ผูกดวงโหราศาสตร์ไทย</h1>
   <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
     <div class="coin-badge">🪙 <span id="coinCount">—</span></div>
     <div class="user-btn" onclick="toggleUserMenu()"><div class="avatar" id="avatarEl">👤</div></div>
@@ -100,7 +130,7 @@
       <img src="../images/mascot-thai-astro.webp" alt="mascot" style="width:120px;height:120px;object-fit:contain;" onerror="this.style.display='none'">
     </div>
     <div class="hero-title">ผูกดวงโหราศาสตร์ไทย</div>
-    <div class="hero-desc">วิเคราะห์ดวงชะตาตามคัมภีร์สุริยยาตร์<br>ดาวกำเนิด ลัคนา ฤกษ์เกิด และดาวจรค่ะ</div>
+    <div class="hero-desc">ผูกลัคนาและวางดาวตามคัมภีร์สุริยยาตร์<br>ผูกดวงฟรี ดูผังดวง ดาวกำเนิด และฤกษ์เกิดได้ทันที<br>อยากให้อ่านดวงต่อ มีให้เลือกหลายแบบ</div>
   </div>
 
   <div class="input-card">
@@ -118,27 +148,42 @@
       <input class="inp" type="number" id="inHour" placeholder="ชั่วโมง 0-23" min="0" max="23">
       <input class="inp" type="number" id="inMin"  placeholder="นาที 0-59"   min="0" max="59">
     </div>
-    <div class="no-time-note">⚠️ เวลาเกิดสำคัญมากสำหรับการคำนวณลัคนาค่ะ<br>ถ้าไม่มีเวลาเกิด จะใช้ราศีอาทิตย์แทนลัคนา (Solar Chart)</div>
+    <div class="no-time-note">⚠️ เวลาเกิดสำคัญมากสำหรับการผูกลัคนาค่ะ ถ้าไม่มีเวลาเกิด ระบบจะแสดงดาวกำเนิดโดยไม่ผูกลัคนา</div>
   </div>
 
-  <div class="coin-box">
-    <div class="coin-text">🪙 ใช้ 99 เหรียญต่อการวิเคราะห์</div>
-    <div class="coin-hint">เหรียญคงเหลือ: <span id="coinDisplay">—</span> เหรียญ</div>
+  <div class="input-card">
+    <label class="input-label">📍 จังหวัดที่เกิด</label>
+    <select class="sel2" id="inProv"></select>
   </div>
 
-  <button class="btn-read" id="readBtn" onclick="startReading()">🔯 วิเคราะห์ดวงชะตา</button>
+  <button class="btn-read" id="readBtn" onclick="bindChart()">🔯 ผูกลัคนา (ฟรี)</button>
 
   <div id="resultBox">
-    <div id="solarNote" class="solar-note" style="display:none">
-      ⚠️ ไม่มีเวลาเกิด — ใช้ Solar Chart (ราศีอาทิตย์แทนลัคนา) ความแม่นยำอาจลดลงค่ะ
-    </div>
-    <div class="section-title">✦ ดาวกำเนิด ณ วันเกิด ✦</div>
-    <div class="planet-grid" id="planetGrid"></div>
+    <div id="birthLine" class="birth-line"></div>
+    <div id="solarNote" class="solar-note" style="display:none">⚠️ ไม่มีเวลาเกิด ผังนี้ไม่มีลัคนาและภพ ตำแหน่งจันทร์เป็นค่าโดยประมาณค่ะ</div>
+    <div id="summaryBox"></div>
+    <div id="wheelBox"></div>
+    <div class="section-title">✦ ดาวกำเนิด ✦</div>
+    <div id="tableBox"></div>
     <div class="section-title">✦ ฤกษ์เกิด ✦</div>
-    <div class="rerk-box" id="rerkBox"></div>
-    <div class="section-title">✦ คำทำนายโหราศาสตร์ไทย ✦</div>
-    <div class="reading-box">
-      <div class="reading-text" id="readingText">⏳ กำลังวิเคราะห์...</div>
+    <div id="nakBox"></div>
+    <div class="section-title">✦ ดาวจรวันนี้ เทียบดวงเดิม ✦</div>
+    <div id="transitBox"></div>
+    <div class="section-title">✦ ดาวใหญ่ย้ายราศีใน 12 เดือนข้างหน้า ✦</div>
+    <div id="timelineBox"></div>
+
+    <div class="section-title">✦ อ่านดวงต่อ ✦</div>
+    <div class="opt-grid">
+      <button class="opt" data-kind="basic"><b>พื้นดวงย่อ</b><span>ตัวตน จุดเด่น จุดที่ต้องระวัง สั้นกระชับ</span><em>🪙 10 เหรียญ</em></button>
+      <button class="opt" data-kind="transit"><b>ดวงจรช่วงนี้</b><span>การงาน การเงิน ความรัก ในช่วง 1-3 เดือน</span><em>🪙 20 เหรียญ</em></button>
+      <button class="opt" data-kind="year"><b>ดวงรายปี 12 เดือน</b><span>ภาพรวมปีและรายเดือน ช่วงดี ช่วงระวัง</span><em>🪙 59 เหรียญ</em></button>
+      <button class="opt best" data-kind="full"><b>พื้นดวงฉบับเต็ม</b><span>ละเอียดครบทุกภพ การงาน เงิน รัก สุขภาพ</span><em>🪙 99 เหรียญ</em></button>
+    </div>
+    <div class="coin-hint" style="text-align:center;margin:6px 0 0">เหรียญคงเหลือ: <span id="coinDisplay">—</span> เหรียญ</div>
+    <div id="readBox" style="display:none">
+      <div class="reading-box"><div class="rd-label" id="rdLabel"></div><div id="rdBody"></div></div>
+      <div class="fu" id="fuRow" style="display:none"><input id="fuIn" placeholder="ถามต่อจากคำทำนายนี้ (5 เหรียญ)" maxlength="200"><button id="fuBtn">ถาม</button></div>
+      <div class="fu-ans" id="fuAns"></div>
     </div>
   </div>
 </div>
@@ -159,7 +204,7 @@ import { nativeGoogleSignIn } from '../js/native-google-auth.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, setPersistence, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut , signInWithCredential }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, doc, getDoc }
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -174,6 +219,7 @@ setPersistence(auth, indexedDBLocalPersistence).catch(()=>setPersistence(auth, b
 const db = getFirestore(app);
 
 window._currentUser = null;
+window._db = db; window._fs = { collection, addDoc, serverTimestamp };
 window.updateCoinUI = function(c) {
   document.getElementById('coinCount').textContent = c;
   document.getElementById('coinDisplay').textContent = c;
@@ -204,236 +250,116 @@ onAuthStateChanged(auth, async user => {
 document.addEventListener('DOMContentLoaded', function() {
   var dayEl=document.getElementById('inDay');
   for(var d=1;d<=31;d++){var o=document.createElement('option');o.value=d;o.textContent=d;dayEl.appendChild(o);}
-  var months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
   var monthEl=document.getElementById('inMonth');
-  months.forEach(function(m,i){var o=document.createElement('option');o.value=i+1;o.textContent=m;monthEl.appendChild(o);});
+  ThaiAstroUI.MONTHS.forEach(function(m,i){var o=document.createElement('option');o.value=i+1;o.textContent=m;monthEl.appendChild(o);});
   var yearEl=document.getElementById('inYear');
   var curY=new Date().getFullYear()+543;
-  for(var y=curY;y>=2490;y--){var o=document.createElement('option');o.value=y;o.textContent='พ.ศ.'+y;if(y===2529)o.selected=true;yearEl.appendChild(o);}
+  for(var y=curY;y>=2440;y--){var o=document.createElement('option');o.value=y;o.textContent='พ.ศ. '+y;if(y===2529)o.selected=true;yearEl.appendChild(o);}
+  var pv=document.getElementById('inProv');
+  ThaiAstro.PROVINCES.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=p[0];pv.appendChild(o);});
 });
 
-// constants
-var PLANET_TH = {sun:'☀️ อาทิตย์',moon:'🌙 จันทร์',mars:'♂ อังคาร',merc:'☿ พุธ',jup:'♃ พฤหัส',ven:'♀ ศุกร์',sat:'♄ เสาร์',rahu:'☊ ราหู',ketu:'☋ เกตุ'};
-var PLANET_KEYS = ['sun','moon','mars','merc','jup','ven','sat','rahu','ketu'];
+var CUR = null; // {natal, provName, lastReading}
+var BUSY = false;
+var MODEL = 'claude-sonnet-4-6';
 
-function getPlanetSign(yearBE, planet, dateStr) {
-  var yr=PLANET_TRANSITS[yearBE];
-  if(!yr||!yr[planet]) return -1;
-  var list=yr[planet]; var s=list[0].s;
-  for(var i=0;i<list.length;i++){ if(list[i].d<=dateStr) s=list[i].s; else break; }
-  return s;
-}
+function ge(id){ return document.getElementById(id); }
 
-function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
-async function streamText(el, text, speed) {
-  el.innerHTML='<span class="cursor"></span>';
-  for(var i=0;i<text.length;i++){
-    el.innerHTML=text.substring(0,i+1)+'<span class="cursor"></span>';
-    await sleep(speed);
-  }
-  el.innerHTML=text;
-}
-
-function hexToRgb(hex){
-  return parseInt(hex.slice(1,3),16)+','+parseInt(hex.slice(3,5),16)+','+parseInt(hex.slice(5,7),16);
-}
-
-window.startReading = async function() {
-  if(!window._currentUser){
-    document.getElementById('loginRequiredOverlay').style.display='flex';
-    return;
-  }
-
-  var day   = parseInt(document.getElementById('inDay').value);
-  var month = parseInt(document.getElementById('inMonth').value);
-  var yearBE= parseInt(document.getElementById('inYear').value);
-  var yearCE= yearBE - 543;
-  var hourStr=document.getElementById('inHour').value.trim();
-  var minStr =document.getElementById('inMin').value.trim();
-  var hasTime= hourStr!==''&&minStr!=='';
-  var hour=hasTime?parseInt(hourStr):12;
-  var min =hasTime?parseInt(minStr):0;
-
-  var btn=document.getElementById('readBtn');
-  btn.disabled=true; btn.textContent='⏳ กำลังวิเคราะห์...';
-
-  // หักเหรียญ
-  try {
-    var idToken=await window._currentUser.getIdToken();
-    var res=await fetch('/api/claude',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},
-      body:JSON.stringify({service:'thai-astro',model:'claude-sonnet-4-6',max_tokens:10,messages:[{role:'user',content:'x'}]})
-    });
-    var newBal=res.headers.get('X-New-Coin-Balance');
-    if(newBal!=null) updateCoinUI(parseInt(newBal));
-    if(!res.ok){
-      var err=await res.json().catch(()=>({}));
-      alert(err.error==='insufficient_coins'?'เหรียญไม่พอนะคะ 🪙':'เกิดข้อผิดพลาดค่ะ');
-      btn.disabled=false; btn.textContent='🔯 วิเคราะห์ดวงชะตา'; return;
-    }
-  } catch(e){
-    console.error(e);
-    btn.disabled=false; btn.textContent='🔯 วิเคราะห์ดวงชะตา'; return;
-  }
-
-  var dateStr=yearCE+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
-
-  // ดาว 8 ดวง
-  var signs={};
-  ['sun','mars','merc','jup','ven','sat','rahu','ketu'].forEach(function(p){
-    signs[p]=getPlanetSign(yearBE,p,dateStr);
-  });
-
-  // จันทร์ด้วย thai-engine
-  var moonResult=getMoonSign(yearCE,month,day,hour,min);
-  signs.moon = moonResult ? moonResult.sign : signs.sun;
-
-  // ลัคนา
-  var lagnaSign, lagnaType;
-  if(hasTime){
-  try {
-    var lagnaRes = await fetch('/api/lagna', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        year: yearCE, month: month, day: day,
-        hour: hour, minute: min,
-        lat: 13.752555, lon: 100.494066
-      })
-    });
-    var lagnaData = await lagnaRes.json();
-    lagnaSign = lagnaData.signIdx >= 0 ? lagnaData.signIdx : signs.sun;
-    lagnaType = 'จากเวลาเกิด '+hour+':'+String(min).padStart(2,'0')+' น.';
-  } catch(e) {
-    lagnaSign = signs.sun;
-    lagnaType = 'Solar Chart (fallback)';
-  }
-} else {
-  lagnaSign = signs.sun;
-  lagnaType = 'Solar Chart (ไม่มีเวลาเกิด)';
-}
-
-  // ฤกษ์
-  var moonLon  = moonResult ? moonResult.lon : (signs.moon*30+15);
-  var nakshatra= getNakshatra(moonLon);
-
-  // แสดง UI
-  document.getElementById('solarNote').style.display=hasTime?'none':'block';
-  document.getElementById('resultBox').style.display='block';
-  document.getElementById('resultBox').scrollIntoView({behavior:'smooth'});
-
-  // planet grid
-  var gridHtml='<div class="planet-card lagna"><div class="planet-name">⭐ ลัคนา ('+lagnaType+')</div><div class="planet-pos">'+signName(lagnaSign)+'</div><div class="planet-house">เรือน 1 — ตนุ</div></div>';
-  PLANET_KEYS.forEach(function(p){
-    var s=signs[p]; if(s<0||s===undefined) return;
-    var h=getHouse(s,lagnaSign);
-    gridHtml+='<div class="planet-card"><div class="planet-name">'+PLANET_TH[p]+'</div><div class="planet-pos">'+signName(s)+'</div><div class="planet-house">เรือน '+h+' — '+houseName(h-1)+'</div></div>';
-  });
-  document.getElementById('planetGrid').innerHTML=gridHtml;
-
-  // ฤกษ์
-  var rg=nakshatra.group;
-  document.getElementById('rerkBox').style.cssText='background:rgba('+hexToRgb(rg.color)+',0.1);border:1px solid rgba('+hexToRgb(rg.color)+',0.3);border-radius:16px;padding:16px;margin-bottom:20px;text-align:center;';
-  document.getElementById('rerkBox').innerHTML=
-    '<div class="rerk-name">'+nakshatra.name+'ฤกษ์ (ที่ '+nakshatra.idx+')</div>'+
-    '<div class="rerk-group" style="color:'+rg.color+'">'+rg.name+(rg.auspicious?' ⭐ มงคล':' ⚠️ อวมงคล')+'</div>'+
-    '<div class="rerk-desc">'+rg.desc+'</div>';
-
-  // ดาวจร 2568
-  var now=new Date();
-  var nowStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  var tr68={}, th68={};
-  ['sun','mars','merc','jup','ven','sat','rahu','ketu'].forEach(function(p){
-    tr68[p]=getPlanetSign(2568,p,nowStr);
-    if(tr68[p]>=0) th68[p]=getHouse(tr68[p],lagnaSign);
-  });
-
-  // ดาวจร 2569
-  var tr69={}, th69={};
-  ['sun','mars','merc','jup','ven','sat','rahu','ketu'].forEach(function(p){
-    tr69[p]=getPlanetSign(2569,p,'2026-06-01');
-    if(tr69[p]>=0) th69[p]=getHouse(tr69[p],lagnaSign);
-  });
-
-  // houseMap
-  var hm={};
-  PLANET_KEYS.forEach(function(p){ if(signs[p]>=0) hm[p]=getHouse(signs[p],lagnaSign); });
-
-  var PNAME={sun:'อาทิตย์',moon:'จันทร์',mars:'อังคาร',merc:'พุธ',jup:'พฤหัส',ven:'ศุกร์',sat:'เสาร์',rahu:'ราหู',ketu:'เกตุ'};
-
-  var prompt='คุณเป็นโหรไทยผู้เชี่ยวชาญโหราศาสตร์ไทยแบบสุริยยาตร์ วิเคราะห์ดวงชะตาให้ละเอียดและยาวมากค่ะ ใช้ภาษาไทยสวยงาม\n\n'
-    +'═══ ข้อมูลดวงชะตา ═══\n'
-    +'วันเกิด: '+day+'/'+month+'/'+yearBE+' (พ.ศ.) '+(hasTime?'เวลา '+hour+':'+String(min).padStart(2,'0')+' น.':'(ไม่มีเวลาเกิด)')+'\n'
-    +'ลัคนา: ราศี'+signName(lagnaSign)+' ('+lagnaType+')\n'
-    +'ฤกษ์เกิด: '+nakshatra.name+'ฤกษ์ หมวด'+rg.name+(rg.auspicious?' (มงคล)':' (อวมงคล)')+'\n\n'
-    +'═══ ดาวกำเนิด ═══\n'
-    +PLANET_KEYS.filter(function(p){return signs[p]>=0;}).map(function(p){
-      return '• '+PNAME[p]+': ราศี'+signName(signs[p])+' เรือน'+hm[p]+' ('+houseName(hm[p]-1)+')';
-    }).join('\n')+'\n\n'
-    +'═══ ดาวจร พ.ศ.2568 (ปัจจุบัน) ═══\n'
-    +Object.keys(th68).map(function(p){
-      return '• '+PNAME[p]+': ราศี'+signName(tr68[p])+' ทับเรือน'+th68[p]+' ('+houseName(th68[p]-1)+')';
-    }).join('\n')+'\n\n'
-    +'═══ ดาวจร พ.ศ.2569 (อนาคต) ═══\n'
-    +Object.keys(th69).map(function(p){
-      return '• '+PNAME[p]+': ราศี'+signName(tr69[p])+' ทับเรือน'+th69[p]+' ('+houseName(th69[p]-1)+')';
-    }).join('\n')+'\n\n'
-    +'═══ คำขอ ═══\n'
-    +'วิเคราะห์ดวงชะตาให้ครบและละเอียดมากที่สุดค่ะ:\n'
-    +'1. ตัวตนและบุคลิกภาพ — ลัคนาราศี ฤกษ์เกิด\n'
-    +'2. ดวงกำเนิด — ดาวแต่ละดวงในเรือน ดาวดี/ดาวร้าย\n'
-    +'3. การงานและการเงิน\n'
-    +'4. ความรักและครอบครัว\n'
-    +'5. สุขภาพ\n'
-    +'6. ดวงปัจจุบัน พ.ศ.2568 — ดาวจรทับเรือน ผลกระทบ\n'
-    +'7. ดวงอนาคต พ.ศ.2569 — การเปลี่ยนแปลง โอกาส ความท้าทาย\n'
-    +'8. คำแนะนำ — สิ่งที่ควรทำและหลีกเลี่ยง';
-
-  // เรียก Claude
-  document.getElementById('readingText').innerHTML='<span class="cursor"></span>';
-  try {
-    var idToken2=await window._currentUser.getIdToken();
-    var resp=await fetch('/api/claude',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken2},
-      body:JSON.stringify({
-        service:'thai-astro-read',
-        model:'claude-sonnet-4-6',
-        max_tokens:8000,
-        messages:[{role:'user',content:prompt}]
-      })
-    });
-
-    if(!resp.ok){
-      document.getElementById('readingText').textContent='เกิดข้อผิดพลาดค่ะ กรุณาลองใหม่';
-      btn.disabled=false; btn.textContent='🔯 วิเคราะห์ดวงชะตา'; return;
-    }
-
-    // อ่าน stream
-    var reader=resp.body.getReader();
-    var decoder=new TextDecoder();
-    var fullText='';
-    var el=document.getElementById('readingText');
-    el.innerHTML='';
-
-    while(true){
-      var result=await reader.read();
-      if(result.done) break;
-      var chunk=decoder.decode(result.value,{stream:true});
-      fullText+=chunk;
-      el.innerHTML=fullText+'<span class="cursor"></span>';
-      el.scrollIntoView({behavior:'smooth',block:'end'});
-    }
-    el.innerHTML=fullText;
-
-  } catch(e){
-    console.error(e);
-    document.getElementById('readingText').textContent='เกิดข้อผิดพลาดค่ะ กรุณาลองใหม่';
-  }
-
-  btn.disabled=false; btn.textContent='🔯 วิเคราะห์ดวงชะตา';
+window.bindChart = function() {
+  var day=parseInt(ge('inDay').value), month=parseInt(ge('inMonth').value), be=parseInt(ge('inYear').value);
+  var hs=ge('inHour').value.trim(), ms=ge('inMin').value.trim();
+  var hasTime = hs!=='' ;
+  var hour = hasTime ? parseInt(hs) : null, min = hasTime ? (ms===''?0:parseInt(ms)) : 0;
+  if(hasTime && (isNaN(hour)||hour<0||hour>23||isNaN(min)||min<0||min>59)){ alert('เวลาเกิดไม่ถูกต้องค่ะ ชั่วโมง 0-23 นาที 0-59'); return; }
+  var prov = ThaiAstro.PROVINCES[parseInt(ge('inProv').value)||0];
+  var input = { be:be, month:month, day:day };
+  if(hasTime){ input.hour=hour; input.minute=min; input.lat=prov[1]; input.lon=prov[2]; }
+  var natal;
+  try { natal = ThaiAstro.natalChart(input); }
+  catch(e){ console.error(e); alert('คำนวณไม่ได้ค่ะ ตรวจวันเกิดอีกครั้ง'); return; }
+  var U = ThaiAstroUI, now = U.thaiNow();
+  CUR = { natal:natal, provName:prov[0], lastReading:'' };
+  ge('birthLine').textContent = U.birthLine(input, prov[0]);
+  ge('solarNote').style.display = natal.lagna ? 'none' : 'block';
+  ge('summaryBox').innerHTML = U.summaryHTML(natal);
+  ge('wheelBox').innerHTML = U.wheelSVG(natal);
+  ge('tableBox').innerHTML = U.tableHTML(natal);
+  ge('nakBox').innerHTML = U.nakshatraHTML(natal);
+  ge('transitBox').innerHTML = U.transitHTML(ThaiAstro.transitChart(natal, now));
+  ge('timelineBox').innerHTML = U.timelineHTML(U.timelineEvents(natal, now, 366));
+  ge('readBox').style.display='none'; ge('rdBody').innerHTML=''; ge('fuAns').textContent='';
+  ge('resultBox').style.display='block';
+  ge('resultBox').scrollIntoView({behavior:'smooth'});
 };
+
+function renderSections(text, sections, done){
+  var p = ThaiAstroUI.parseSections(text, sections), h='', last=null;
+  sections.forEach(function(s){ if(p[s[0]]) last=s[0]; });
+  sections.forEach(function(s){
+    var x=p[s[0]]; if(!x) return;
+    h+='<div class="rd-h">✦ '+ThaiAstroUI.esc(s[1])+'</div><p class="rd-p">'+ThaiAstroUI.esc(x.text)+((!done&&s[0]===last&&!x.done)?'<span class="cursor"></span>':'')+'</p>';
+  });
+  return h || '<span class="cursor"></span>';
+}
+
+async function callClaude(body){
+  var idToken = await window._currentUser.getIdToken();
+  var res = await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify(body)});
+  var nb = res.headers.get('X-New-Coin-Balance'); if(nb!=null) updateCoinUI(parseInt(nb));
+  return res;
+}
+
+async function readStream(res, onText){
+  var reader=res.body.getReader(), dec=new TextDecoder(), full='';
+  while(true){ var r=await reader.read(); if(r.done) break; full+=dec.decode(r.value,{stream:true}); onText(full); }
+  return full;
+}
+
+async function runKind(kind){
+  if(!CUR || BUSY) return;
+  if(!window._currentUser){ ge('loginRequiredOverlay').style.display='flex'; return; }
+  var U=ThaiAstroUI, req=U.buildRequest(kind, CUR.natal, CUR.provName);
+  BUSY=true;
+  document.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
+  ge('readBox').style.display='block'; ge('fuRow').style.display='none'; ge('fuAns').textContent='';
+  ge('rdLabel').textContent='✦ '+req.label+' ✦';
+  ge('rdBody').innerHTML='<span class="cursor"></span>';
+  ge('readBox').scrollIntoView({behavior:'smooth'});
+  try{
+    var res = await callClaude({service:req.service,model:MODEL,max_tokens:req.max_tokens,system:req.system,messages:[{role:'user',content:req.user}]});
+    if(!res.ok){
+      var err=await res.json().catch(function(){return {};});
+      ge('rdBody').textContent = err.error==='insufficient_coins' ? 'เหรียญไม่พอค่ะ 🪙 เติมเหรียญที่หน้าเหรียญได้เลย' : 'เกิดข้อผิดพลาดค่ะ ลองใหม่อีกครั้ง';
+    } else {
+      var full = await readStream(res, function(t){ ge('rdBody').innerHTML = renderSections(t, req.sections, false); });
+      ge('rdBody').innerHTML = renderSections(full, req.sections, true);
+      var hist = U.historyText(full, req.sections, ge('birthLine').textContent);
+      CUR.lastReading = hist;
+      ge('fuRow').style.display='flex';
+      try{ await window._fs.addDoc(window._fs.collection(window._db,'users',window._currentUser.uid,'readings'),{type:req.historyType,question:ge('birthLine').textContent,result:hist,createdAt:window._fs.serverTimestamp()}); }catch(e){console.error(e);}
+    }
+  }catch(e){ console.error(e); ge('rdBody').textContent='เกิดข้อผิดพลาดค่ะ ลองใหม่อีกครั้ง'; }
+  BUSY=false;
+  document.querySelectorAll('.opt').forEach(function(b){b.disabled=false;});
+}
+
+document.addEventListener('click', function(e){
+  var b=e.target.closest&&e.target.closest('.opt'); if(b) runKind(b.getAttribute('data-kind'));
+  if(e.target.id==='fuBtn') askFollowup();
+});
+
+async function askFollowup(){
+  var q=ge('fuIn').value.trim(); if(!q||!CUR||!CUR.lastReading||BUSY) return;
+  if(!window._currentUser){ ge('loginRequiredOverlay').style.display='flex'; return; }
+  BUSY=true; ge('fuBtn').disabled=true; ge('fuAns').innerHTML='<span class="cursor"></span>';
+  try{
+    var r=ThaiAstroUI.buildFollowup(CUR.natal, CUR.provName, CUR.lastReading, q);
+    var res=await callClaude({service:r.service,model:MODEL,max_tokens:r.max_tokens,system:r.system,messages:[{role:'user',content:r.user}]});
+    if(!res.ok){ var err=await res.json().catch(function(){return {};}); ge('fuAns').textContent = err.error==='insufficient_coins'?'เหรียญไม่พอค่ะ 🪙':'เกิดข้อผิดพลาดค่ะ'; }
+    else { var full=await readStream(res,function(t){ge('fuAns').textContent=t;}); ge('fuAns').textContent=full; ge('fuIn').value=''; }
+  }catch(e){ console.error(e); ge('fuAns').textContent='เกิดข้อผิดพลาดค่ะ'; }
+  BUSY=false; ge('fuBtn').disabled=false;
+}
 </script>
 </body>
 </html>
