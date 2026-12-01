@@ -3,9 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ผูกดวงโหราศาสตร์ไทย — My Tarot</title>
-  <meta name="description" content="ผูกดวงโหราศาสตร์ไทย ดูดวงชะตาตามวัน เดือน ปีเกิด พร้อมคำทำนายภาพรวมชีวิต การงาน การเงิน ความรัก">
+  <title>ผูกลัคนา ผูกดวงโหราศาสตร์ไทย ฟรี ตามคัมภีร์สุริยยาตร์ | My Tarot</title>
+  <meta name="description" content="ผูกลัคนาออนไลน์ตามคัมภีร์สุริยยาตร์ ใส่วันเกิด เวลาเกิด จังหวัดเกิด ดูผังดวงชะตา ดาวกำเนิด 9 ดวง ฤกษ์เกิด ดาวจร และดาวย้ายราศี ผูกดวงฟรี อ่านคำทำนายต่อได้">
   <link rel="canonical" href="https://www.mytarot.vip/pages/thai-astro">
+  <meta property="og:title" content="ผูกลัคนา ผูกดวงโหราศาสตร์ไทย ฟรี ตามคัมภีร์สุริยยาตร์ | My Tarot">
+  <meta property="og:description" content="ผูกลัคนาออนไลน์ตามคัมภีร์สุริยยาตร์ ใส่วันเกิด เวลาเกิด จังหวัดเกิด ดูผังดวงชะตา ดาวกำเนิด 9 ดวง ฤกษ์เกิด ดาวจร และดาวย้ายราศี ผูกดวงฟรี อ่านคำทำนายต่อได้">
+  <meta property="og:url" content="https://www.mytarot.vip/pages/thai-astro">
+  <meta property="og:image" content="https://www.mytarot.vip/images/og-tool-thai-astro.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ผูกลัคนา ผูกดวงโหราศาสตร์ไทย ฟรี ตามคัมภีร์สุริยยาตร์ | My Tarot">
+  <meta name="twitter:description" content="ผูกลัคนาออนไลน์ตามคัมภีร์สุริยยาตร์ ใส่วันเกิด เวลาเกิด จังหวัดเกิด ดูผังดวงชะตา ดาวกำเนิด 9 ดวง ฤกษ์เกิด ดาวจร และดาวย้ายราศี ผูกดวงฟรี อ่านคำทำนายต่อได้">
+  <meta name="twitter:image" content="https://www.mytarot.vip/images/og-tool-thai-astro.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/checkin.js"></script>
@@ -43,17 +53,16 @@
     .ta-chip-v { font-size:14px; font-weight:800; color:#d4af37; line-height:1.3; }
     .ta-chip-s { font-size:10.5px; color:#b9aedb; }
     .ta-table { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; overflow:hidden; margin-bottom:14px; }
-    .ta-row { display:grid; grid-template-columns:22px 62px 1fr 50px 54px; gap:4px; align-items:center; padding:8px 10px; border-bottom:1px solid #2e2156; font-size:12.5px; color:#f3eeff; }
+    .ta-row { display:grid; grid-template-columns:20px 64px 1fr 50px 48px 54px; gap:4px; align-items:center; padding:8px 10px; border-bottom:1px solid #2e2156; font-size:12.5px; color:#f3eeff; }
     .ta-row:last-child { border-bottom:none; }
     .ta-row.head { background:#2e2156; color:#d4af37; font-size:11px; font-weight:700; }
     .ta-num { color:#b9aedb; text-align:center; font-weight:700; }
     .ta-num.gold { color:#d4af37; }
     .ta-name { font-weight:700; }
     .ta-deg, .ta-house { color:#b9aedb; font-size:11.5px; }
-    .ta-badges { grid-column:2 / -1; display:flex; flex-wrap:wrap; gap:4px; }
-    .ta-row.head .ta-badges { display:none; }
-    .ta-badges:empty { display:none; }
-    .ta-badge { font-size:10px; padding:1px 8px; border-radius:999px; border:1px solid #3a2d63; color:#b9aedb; }
+    .ta-badges { display:flex; flex-wrap:wrap; gap:3px; }
+    .ta-row.head .ta-badges { font-size:10.5px; }
+    .ta-badge { font-size:10px; padding:1px 6px; white-space:nowrap; border-radius:999px; border:1px solid #3a2d63; color:#b9aedb; }
     .ta-badge.solid { background:rgba(212,175,55,0.18); border-color:rgba(212,175,55,0.5); color:#d4af37; }
     .ta-nak { background:#1a1535; border:1px solid #3a2d63; border-radius:14px; padding:12px 14px; margin-bottom:10px; text-align:center; }
     .ta-nak-l { font-size:11px; color:#b9aedb; }
@@ -83,6 +92,11 @@
     .fu input { flex:1; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:12px; color:white; font-size:14px; font-family:'Sarabun',sans-serif; outline:none; }
     .fu button { background:#d4af37; border:none; border-radius:12px; padding:0 16px; font-weight:800; color:#1a0e2e; font-family:'Sarabun',sans-serif; cursor:pointer; }
     .fu-ans { font-size:13.5px; color:rgba(255,255,255,0.75); line-height:2; margin-top:10px; white-space:pre-wrap; }
+    .seo-block { max-width:480px; margin:28px auto 0; padding:20px; border-top:1px solid rgba(255,255,255,0.06); }
+    .seo-block h2 { font-size:14px; font-weight:700; color:rgba(255,255,255,0.55); margin:0 0 8px; }
+    .seo-block h3 { font-size:13px; font-weight:700; color:rgba(255,255,255,0.5); margin:14px 0 4px; }
+    .seo-block p { font-size:12px; color:rgba(255,255,255,0.35); line-height:1.9; margin:0; }
+    .seo-block a { color:rgba(216,201,255,0.7); }
   </style>
 <style>:where(h1.page-title){margin:0;font-size:inherit;font-weight:inherit}</style>
 </head>
@@ -184,12 +198,31 @@
       <div class="reading-box"><div class="rd-label" id="rdLabel"></div><div id="rdBody"></div></div>
       <div class="fu" id="fuRow" style="display:none"><input id="fuIn" placeholder="ถามต่อจากคำทำนายนี้ (5 เหรียญ)" maxlength="200"><button id="fuBtn">ถาม</button></div>
       <div class="fu-ans" id="fuAns"></div>
+      <div id="moreOpts" style="display:none"><div class="section-title">✦ อ่านดวงแบบอื่นต่อ ✦</div><div class="opt-grid" id="moreGrid"></div></div>
     </div>
   </div>
 </div>
 
 <!-- LEARN LINKS -->
 <div class="learn-links" style="max-width:480px;margin:28px auto 0;padding:0 20px;"><div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);">📚 อ่านเพิ่มเติมในห้องเรียน</div><a href="/learn/thai-astro" style="display:block;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#d8c9ff;font-size:14px;text-decoration:none;">โหราศาสตร์ไทย →</a></div>
+
+<div class="seo-block">
+  <h2>ผูกลัคนา ผูกดวงโหราศาสตร์ไทย ตามคัมภีร์สุริยยาตร์</h2>
+  <p>ผูกลัคนาออนไลน์ตามคัมภีร์สุริยยาตร์ ใส่วันเกิด เวลาเกิด จังหวัดเกิด ดูผังดวงชะตา ดาวกำเนิด 9 ดวง ฤกษ์เกิด ดาวจร และดาวย้ายราศี ผูกดวงฟรี อ่านคำทำนายต่อได้</p>
+  <h3>ผูกลัคนาคืออะไร</h3>
+  <p>ผูกลัคนาคือการหาว่าตอนเกิดมีราศีไหนขึ้นที่ขอบฟ้าทิศตะวันออก ลัคนาเป็นจุดเริ่มนับเรือนชะตาทั้ง 12 ภพ ใช้ดูว่าดาวแต่ละดวงในดวงของคุณตกภพไหน เช่น ตนุ กดุมภะ สหัชชะ การผูกลัคนาจึงต้องใช้วันเกิด เวลาเกิด และสถานที่เกิด</p>
+  <h3>ผูกดวงโหราศาสตร์ไทยต้องใช้ข้อมูลอะไรบ้าง</h3>
+  <p>ใช้วันเดือนปีเกิด (พ.ศ.) เวลาเกิดเท่าที่ทราบ และจังหวัดที่เกิด ถ้าไม่ทราบเวลาเกิดก็ผูกได้ แต่ผังจะไม่มีลัคนากับภพ และตำแหน่งจันทร์เป็นค่าโดยประมาณ เวลาเกิดจึงสำคัญมากสำหรับการผูกลัคนา</p>
+  <h3>คำนวณด้วยระบบอะไร ต่างจากโหราศาสตร์สากลอย่างไร</h3>
+  <p>คำนวณตามคัมภีร์สุริยยาตร์ ใช้ลัคนาอันโตนาทีสามัญและเวลาอาทิตย์ขึ้นจริงของจังหวัดที่เกิด เป็นระบบนิรายนะแบบไทย ราศีของดาวจึงอาจต่างจากโหราศาสตร์สากลที่ใช้ราศีตามฤดูกาล</p>
+  <h3>ฤกษ์เกิดคืออะไร</h3>
+  <p>ฤกษ์เกิดคือฤกษ์ตามตำแหน่งดวงจันทร์ตอนเกิด แบ่งเป็น 9 หมวด ได้แก่ ทลิทโท มหัทธโน โจโร ภูมิปาโล เทศาตรี เทวี เพชฌฆาต ราชา และสมโณ แต่ละหมวดบอกลักษณะนิสัยและแนวโน้มของชีวิตตามตำรา</p>
+  <h3>ผูกดวงฟรีหรือเสียเงิน</h3>
+  <p>ผูกลัคนาและดูผังดวง ดาวกำเนิด ฤกษ์ ดาวจร และดาวย้ายราศีได้ฟรี ส่วนการอ่านคำทำนายต่อใช้เหรียญ พื้นดวงย่อ 10 เหรียญ ดวงจรช่วงนี้ 20 เหรียญ ดวงรายปี 12 เดือน 59 เหรียญ และพื้นดวงฉบับเต็ม 99 เหรียญ</p>
+  <h3>คำทำนายแม่นแค่ไหน</h3>
+  <p>ตำแหน่งดาวและลัคนาคำนวณตามหลักดาราศาสตร์และตำราไทย ส่วนคำทำนายเป็นการตีความตามความเชื่อเพื่อความบันเทิงและเป็นแง่คิด ไม่ใช่การรับประกันผล และไม่ควรใช้แทนการตัดสินใจเรื่องสำคัญ</p>
+  <p>อ่านต่อ: <a href="/learn/lakkana">ลัคนาคืออะไร หาลัคนาอย่างไร</a> · <a href="/learn/thai-astro">โหราศาสตร์ไทยเบื้องต้น</a></p>
+</div>
 
 <nav class="bottom-nav">
   <div class="nav-item" onclick="window.location.href='../index.html'"><span>🏠</span><span>หน้าหลัก</span></div>
@@ -321,7 +354,7 @@ async function runKind(kind){
   var U=ThaiAstroUI, req=U.buildRequest(kind, CUR.natal, CUR.provName);
   BUSY=true;
   document.querySelectorAll('.opt').forEach(function(b){b.disabled=true;});
-  ge('readBox').style.display='block'; ge('fuRow').style.display='none'; ge('fuAns').textContent='';
+  ge('readBox').style.display='block'; ge('fuRow').style.display='none'; ge('fuAns').textContent=''; ge('moreOpts').style.display='none';
   ge('rdLabel').textContent='✦ '+req.label+' ✦';
   ge('rdBody').innerHTML='<span class="cursor"></span>';
   ge('readBox').scrollIntoView({behavior:'smooth'});
@@ -340,7 +373,14 @@ async function runKind(kind){
     }
   }catch(e){ console.error(e); ge('rdBody').textContent='เกิดข้อผิดพลาดค่ะ ลองใหม่อีกครั้ง'; }
   BUSY=false;
+  showMore();
   document.querySelectorAll('.opt').forEach(function(b){b.disabled=false;});
+}
+
+function showMore(){
+  var g=document.querySelector('.opt-grid');
+  ge('moreGrid').innerHTML=g.innerHTML;
+  ge('moreOpts').style.display='block';
 }
 
 document.addEventListener('click', function(e){
@@ -361,5 +401,8 @@ async function askFollowup(){
   BUSY=false; ge('fuBtn').disabled=false;
 }
 </script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "mytarot.vip", "item": "https://www.mytarot.vip"}, {"@type": "ListItem", "position": 2, "name": "ผูกดวงโหราศาสตร์ไทย", "item": "https://www.mytarot.vip/pages/thai-astro"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ผูกลัคนา ผูกดวงโหราศาสตร์ไทย", "url": "https://www.mytarot.vip/pages/thai-astro", "description": "ผูกลัคนาออนไลน์ตามคัมภีร์สุริยยาตร์ ใส่วันเกิด เวลาเกิด จังหวัดเกิด ดูผังดวงชะตา ดาวกำเนิด 9 ดวง ฤกษ์เกิด ดาวจร และดาวย้ายราศี ผูกดวงฟรี อ่านคำทำนายต่อได้", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "th", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "THB"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ผูกลัคนาคืออะไร", "acceptedAnswer": {"@type": "Answer", "text": "ผูกลัคนาคือการหาว่าตอนเกิดมีราศีไหนขึ้นที่ขอบฟ้าทิศตะวันออก ลัคนาเป็นจุดเริ่มนับเรือนชะตาทั้ง 12 ภพ ใช้ดูว่าดาวแต่ละดวงในดวงของคุณตกภพไหน เช่น ตนุ กดุมภะ สหัชชะ การผูกลัคนาจึงต้องใช้วันเกิด เวลาเกิด และสถานที่เกิด"}}, {"@type": "Question", "name": "ผูกดวงโหราศาสตร์ไทยต้องใช้ข้อมูลอะไรบ้าง", "acceptedAnswer": {"@type": "Answer", "text": "ใช้วันเดือนปีเกิด (พ.ศ.) เวลาเกิดเท่าที่ทราบ และจังหวัดที่เกิด ถ้าไม่ทราบเวลาเกิดก็ผูกได้ แต่ผังจะไม่มีลัคนากับภพ และตำแหน่งจันทร์เป็นค่าโดยประมาณ เวลาเกิดจึงสำคัญมากสำหรับการผูกลัคนา"}}, {"@type": "Question", "name": "คำนวณด้วยระบบอะไร ต่างจากโหราศาสตร์สากลอย่างไร", "acceptedAnswer": {"@type": "Answer", "text": "คำนวณตามคัมภีร์สุริยยาตร์ ใช้ลัคนาอันโตนาทีสามัญและเวลาอาทิตย์ขึ้นจริงของจังหวัดที่เกิด เป็นระบบนิรายนะแบบไทย ราศีของดาวจึงอาจต่างจากโหราศาสตร์สากลที่ใช้ราศีตามฤดูกาล"}}, {"@type": "Question", "name": "ฤกษ์เกิดคืออะไร", "acceptedAnswer": {"@type": "Answer", "text": "ฤกษ์เกิดคือฤกษ์ตามตำแหน่งดวงจันทร์ตอนเกิด แบ่งเป็น 9 หมวด ได้แก่ ทลิทโท มหัทธโน โจโร ภูมิปาโล เทศาตรี เทวี เพชฌฆาต ราชา และสมโณ แต่ละหมวดบอกลักษณะนิสัยและแนวโน้มของชีวิตตามตำรา"}}, {"@type": "Question", "name": "ผูกดวงฟรีหรือเสียเงิน", "acceptedAnswer": {"@type": "Answer", "text": "ผูกลัคนาและดูผังดวง ดาวกำเนิด ฤกษ์ ดาวจร และดาวย้ายราศีได้ฟรี ส่วนการอ่านคำทำนายต่อใช้เหรียญ พื้นดวงย่อ 10 เหรียญ ดวงจรช่วงนี้ 20 เหรียญ ดวงรายปี 12 เดือน 59 เหรียญ และพื้นดวงฉบับเต็ม 99 เหรียญ"}}, {"@type": "Question", "name": "คำทำนายแม่นแค่ไหน", "acceptedAnswer": {"@type": "Answer", "text": "ตำแหน่งดาวและลัคนาคำนวณตามหลักดาราศาสตร์และตำราไทย ส่วนคำทำนายเป็นการตีความตามความเชื่อเพื่อความบันเทิงและเป็นแง่คิด ไม่ใช่การรับประกันผล และไม่ควรใช้แทนการตัดสินใจเรื่องสำคัญ"}}]}</script>
 </body>
 </html>
