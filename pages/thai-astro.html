@@ -364,7 +364,7 @@ async function runKind(kind){
     var res = await callClaude({service:req.service,model:MODEL,max_tokens:req.max_tokens,system:req.system,messages:[{role:'user',content:req.user}]});
     if(!res.ok){
       var err=await res.json().catch(function(){return {};});
-      ge('rdBody').textContent = err.error==='insufficient_coins' ? 'เหรียญไม่พอค่ะ 🪙 เติมเหรียญที่หน้าเหรียญได้เลย' : 'เกิดข้อผิดพลาดค่ะ ลองใหม่อีกครั้ง';
+      ge('rdBody').textContent = err.error==='insufficient_coins' ? 'เหรียญไม่พอค่ะ 🪙 เติมเหรียญที่หน้าเหรียญได้เลย' : 'เกิดข้อผิดพลาดค่ะ ลองใหม่อีกครั้ง'; if(err.error==='insufficient_coins'&&window.mtNeedCoins)window.mtNeedCoins();
     } else {
       var full = await readStream(res, function(t){ ge('rdBody').innerHTML = renderSections(t, req.sections, false); });
       ge('rdBody').innerHTML = renderSections(full, req.sections, true);
@@ -397,7 +397,7 @@ async function askFollowup(){
   try{
     var r=ThaiAstroUI.buildFollowup(CUR.natal, CUR.provName, CUR.lastReading, q);
     var res=await callClaude({service:r.service,model:MODEL,max_tokens:r.max_tokens,system:r.system,messages:[{role:'user',content:r.user}]});
-    if(!res.ok){ var err=await res.json().catch(function(){return {};}); ge('fuAns').textContent = err.error==='insufficient_coins'?'เหรียญไม่พอค่ะ 🪙':'เกิดข้อผิดพลาดค่ะ'; }
+    if(!res.ok){ var err=await res.json().catch(function(){return {};}); ge('fuAns').textContent = err.error==='insufficient_coins'?'เหรียญไม่พอค่ะ 🪙':'เกิดข้อผิดพลาดค่ะ'; if(err.error==='insufficient_coins'&&window.mtNeedCoins)window.mtNeedCoins(); }
     else { var full=await readStream(res,function(t){ge('fuAns').textContent=t;}); ge('fuAns').textContent=full; ge('fuIn').value=''; }
   }catch(e){ console.error(e); ge('fuAns').textContent='เกิดข้อผิดพลาดค่ะ'; }
   BUSY=false; ge('fuBtn').disabled=false;

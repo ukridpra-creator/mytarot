@@ -529,3 +529,58 @@ window.setupCheckin = async function(user, apiBase, googleSignIn) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 })();
+
+/* กดป้ายเหรียญ (ปุ่ม +) -> ไปหน้าเติมเหรียญ */
+(function(){try{document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('.coin-badge'):null;if(!b)return;if(/\/pages\/coins/.test(location.pathname))return;location.href='/pages/coins';});}catch(_){}})();
+
+/* กล่อง "เหรียญไม่พอ" พร้อมปุ่มเติมเหรียญ — หน้าอ่านดวงเรียก window.mtNeedCoins() แทน alert */
+(function(){try{
+  window.mtNeedCoins=function(){
+    try{
+      var old=document.getElementById('mtNeedCoins'); if(old) old.remove();
+      var cost=''; var ct=document.querySelector('.coin-text'); var m=ct&&ct.textContent.match(/(\d+)\s*เหรียญ/); if(m) cost=m[1];
+      var bal=''; var cb=document.getElementById('coinCount')||document.getElementById('coinDisplay'); if(cb&&/^\d+$/.test((cb.textContent||'').trim())) bal=cb.textContent.trim();
+      var info=cost?('ต้องใช้ '+cost+' เหรียญ'+(bal!==''?' · ตอนนี้คุณมี '+bal+' เหรียญ':'')):'เหรียญของคุณไม่พอสำหรับรายการนี้';
+      var o=document.createElement('div'); o.id='mtNeedCoins';
+      o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,3,20,0.78);display:flex;align-items:center;justify-content:center;padding:24px;font-family:Sarabun,sans-serif';
+      o.innerHTML='<div style="width:100%;max-width:340px;background:linear-gradient(180deg,#241545,#120a2a);border:1.5px solid #fbbf24;border-radius:22px;padding:26px 22px 20px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
+        +'<div style="font-size:38px;margin-bottom:6px">🪙</div>'
+        +'<div style="font-size:19px;font-weight:800;color:#fde68a;margin-bottom:6px">เหรียญไม่พอค่ะ</div>'
+        +'<div style="font-size:14px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:18px">'+info+'</div>'
+        +'<button type="button" id="mtNcGo" style="width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:10px">+ เติมเหรียญ</button>'
+        +'<button type="button" id="mtNcClose" style="width:100%;padding:10px;border:none;background:none;color:rgba(255,255,255,.4);font-size:14px;font-family:inherit;cursor:pointer">ปิด</button></div>';
+      document.body.appendChild(o);
+      document.getElementById('mtNcGo').onclick=function(){location.href='/pages/coins';};
+      document.getElementById('mtNcClose').onclick=function(){o.remove();};
+      o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+    }catch(e){alert('เหรียญไม่พอนะคะ 🪙');}
+  };
+}catch(_){}})();
+
+/* ทุกหน้าที่เรียก /api/claude: ถ้าเซิร์ฟเวอร์ตอบ 402 (เหรียญไม่พอ) ให้ขึ้นกล่องเติมเหรียญ และกลบ alert เดิม */
+(function(){try{
+  var of=window.fetch;
+  if(of&&!of.__mt){
+    window.fetch=function(){
+      var a=arguments,p=of.apply(this,a);
+      try{
+        var u=a[0]; u=(typeof u==='string')?u:((u&&u.url)||'');
+        if(u.indexOf('/api/claude')>-1){
+          p.then(function(r){ if(r&&r.status===402&&window.mtNeedCoins) window.mtNeedCoins(); }).catch(function(){});
+        }
+      }catch(e){}
+      return p;
+    };
+    window.fetch.__mt=1;
+  }
+  var oa=window.alert;
+  window.alert=function(m){
+    try{
+      if(typeof m==='string'&&/^เหรียญไม่พอ/.test(m)){
+        if(!document.getElementById('mtNeedCoins')&&window.mtNeedCoins) window.mtNeedCoins();
+        return;
+      }
+    }catch(e){}
+    return oa.apply(window,arguments);
+  };
+}catch(_){}})();
