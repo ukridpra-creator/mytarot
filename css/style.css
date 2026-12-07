@@ -67,7 +67,7 @@ body {
 .coin-badge img.coin-ic, .coin-badge img.ico-coin { width: 26px; height: 26px; vertical-align: middle; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5)); }
 /* ปุ่ม + เติมเหรียญ (กดป้ายเหรียญ -> หน้าเหรียญ ผ่าน js/checkin.js) */
 .coin-badge{cursor:pointer;padding-right:5px}
-.coin-badge::after{content:"+";flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;font-size:19px;font-weight:800;line-height:23px;text-align:center;text-shadow:none;box-shadow:0 0 0 1.5px rgba(255,255,255,0.28),0 2px 8px rgba(34,197,94,0.55)}
+.coin-badge::after{content:"";flex:none;width:28px;height:28px;margin-left:2px;background:url(/images/ui/plus-btn.png) center/contain no-repeat;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
 .user-btn { cursor: pointer; }
 .avatar {
   width: 36px;
