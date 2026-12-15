@@ -158,18 +158,24 @@ export default async function handler(req, res) {
   if (baseCost === undefined) return res.status(400).json({ error: 'invalid_service' });
   // โปรโมชันดูฟรีช่วงเวลาจำกัด (หมดเวลาแล้วกลับไปคิดราคาปกติอัตโนมัติ)
   const freeUntil = FREE_UNTIL[service];
-  const isFree = !!freeUntil && Date.now() < freeUntil;
-  const cost = isFree ? 0 : baseCost;
+  const promoOpen = !!freeUntil && Date.now() < freeUntil;
+  // ฟรีไอดีละ 1 ครั้ง: เก็บสิทธิ์ที่ใช้แล้วไว้ใน promo_free/{uid}_{service}
+  const promoRef = db.collection('promo_free').doc(`${uid}_${service}`);
+  let cost = baseCost;
 
   const userRef = db.collection('users').doc(uid);
   let newBalance;
   try {
     newBalance = await db.runTransaction(async (tx) => {
       const snap = await tx.get(userRef);
+      const promoSnap = promoOpen ? await tx.get(promoRef) : null;
+      const useFree = promoOpen && !promoSnap.exists;
+      cost = useFree ? 0 : baseCost;
       const current = snap.exists ? (snap.data().coins || 0) : 0;
       if (current < cost) throw new Error('insufficient_coins');
       const updated = current - cost;
       tx.set(userRef, { coins: updated }, { merge: true });
+      if (useFree) tx.set(promoRef, { uid, service, usedAt: FieldValue.serverTimestamp() });
       if (baseCost > 0) {
         tx.set(db.collection('coin_ledger').doc(), {
           uid, source: 'spend', service, coins: -cost, free: cost === 0, balanceAfter: updated,
