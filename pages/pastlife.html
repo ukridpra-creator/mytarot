@@ -152,6 +152,7 @@
 
   <div class="coin-box">
     <div class="coin-text" id="coinText">🪙 ใช้ 30 เหรียญต่อการวิเคราะห์</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;line-height:1.6;">ถ้าเคยดูชาติก่อนของวันเกิดนี้ไว้แล้ว เราจะเล่าต่อเนื่องจากผลเดิมในประวัติของคุณค่ะ</div>
     <script>(function(){if(Date.now()<Date.parse('2026-12-23T23:59:59+07:00')){var t=document.getElementById('coinText');if(t)t.innerHTML='🎁 ดูฟรี 1 ครั้ง (ถึง 23 ธ.ค.) · ครั้งต่อไป 30 เหรียญ';}})();</script>
     <div class="coin-hint">เหรียญคงเหลือ: <span id="coinDisplay">—</span> เหรียญ</div>
   </div>
@@ -201,7 +202,7 @@ import { nativeGoogleSignIn } from '../js/native-google-auth.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, setPersistence, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut , signInWithCredential }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp }
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -298,6 +299,30 @@ function getCityCoords(city) {
 const TAG_KEYS = ['GREETING','WHO','DAILY','PAIN','CONFLICT','DEATH','KARMA'];
 const TAG_IDS  = { WHO:'secWho', DAILY:'secDaily', PAIN:'secPain', CONFLICT:'secConflict', DEATH:'secDeath', KARMA:'secKarma' };
 
+// หาชาติก่อนเดิมของ "วันเกิดนี้" จากประวัติของบัญชีตัวเอง (ทั้งผลเดี่ยวและผลคู่) ล่าสุดก่อน
+async function findPastlifeHistory(day, month, year) {
+  try {
+    const q = query(collection(db, 'users', currentUser.uid, 'readings'), orderBy('createdAt', 'desc'), limit(80));
+    const snap = await getDocs(q);
+    const dob = `${day}/${month}/${year}`;
+    const prefix = dob + ' —';
+    const mark = `(เกิด ${dob}):`;
+    for (const d of snap.docs) {
+      const r = d.data();
+      if (r.type === 'ชาติก่อนเราเป็น' && typeof r.question === 'string' && r.question.startsWith(prefix)) {
+        const who = (parseDelimiter(r.result || '', TAG_KEYS).WHO || '').replace(/\s+/g, ' ').slice(0, 450);
+        if (who) return who;
+      }
+      if (r.type === 'คู่ชาติก่อน' && typeof r.result === 'string' && r.result.includes(mark)) {
+        const line = r.result.split(/\r?\n/).find(l => l.includes(mark));
+        const who = line ? line.slice(line.indexOf(mark) + mark.length).trim().slice(0, 300) : '';
+        if (who) return who;
+      }
+    }
+  } catch (e) { console.error('history lookup:', e); }
+  return '';
+}
+
 function parseDelimiter(text, keys) {
   const result = {};
   keys.forEach((key, i) => {
@@ -374,6 +399,9 @@ window.startReading = async function() {
     saturnSign = ThaiAstro.SIGNS[bd.saturn.sign];
   } catch(e) { console.error('thai astro engine error:', e); }
 
+  // ─── ชาติก่อนเดิมของวันเกิดนี้ (ถ้ามี ต้องเล่าให้ต่อเนื่อง ไม่ขัดกัน) ───
+  const prevWho = await findPastlifeHistory(day, month, year);
+
   // ─── สร้าง Ketu context ───
   let ketuContext = '';
   if (ketuSign && KETU_CAREER[ketuSign]) {
@@ -389,6 +417,13 @@ window.startReading = async function() {
     ketuContext = `วันเกิด: ${day}/${month}/${year} เวลา ${hour}:${String(minute).padStart(2,'0')} น.`;
   }
 
+  if (prevWho) {
+    ketuContext += `
+
+ผู้ถามเคยอ่านชาติก่อนของวันเกิดนี้ไว้แล้วในเว็บ ครั้งนี้ต้องเป็นคนเดิม ชีวิตเดิม: ${prevWho}
+กฎ: ใช้อาชีพ ยุค และประเทศตามชาติก่อนเดิมนี้เท่านั้น (ถ้าขัดกับอาชีพตามเกตุด้านบน ให้ยึดชาติก่อนเดิม) เล่ารายละเอียดเพิ่มหรือมุมใหม่ได้ แต่ห้ามขัดกับของเดิม`;
+  }
+
   try {
     const idToken = await currentUser.getIdToken();
     const res = await fetch('/api/claude', {
@@ -398,7 +433,7 @@ window.startReading = async function() {
         service: 'pastlife',
         model: 'claude-sonnet-4-6',
         max_tokens: 4000,
-        system: `คุณคือผู้เชี่ยวชาญโหราศาสตร์ Vedic ที่อ่านชาติที่แล้วจากตำแหน่งเกตุ (Ketu) ราหู (Rahu) และเสาร์ (Saturn) ตอบเป็นภาษาไทย เรียกผู้ถามว่า "คุณ" ต้องใช้ tag [GREETING][WHO][DAILY][PAIN][CONFLICT][DEATH][KARMA] นำหน้าแต่ละ section เสมอ ห้ามใช้ markdown ห้ามใช้เลขไทย เขียนให้จบสมบูรณ์ ให้ความรู้สึกเป็นเรื่องราว ไม่ใช่แค่วิเคราะห์เทคนิค อาชีพต้องตรงตามตำแหน่งเกตุที่ระบุมาเท่านั้น ห้ามเดาเองหรือใช้อาชีพ generic`,
+        system: `คุณคือผู้เชี่ยวชาญโหราศาสตร์ Vedic ที่อ่านชาติที่แล้วจากตำแหน่งเกตุ (Ketu) ราหู (Rahu) และเสาร์ (Saturn) ตอบเป็นภาษาไทย เรียกผู้ถามว่า "คุณ" ต้องใช้ tag [GREETING][WHO][DAILY][PAIN][CONFLICT][DEATH][KARMA] นำหน้าแต่ละ section เสมอ ห้ามใช้ markdown ห้ามใช้เลขไทย เขียนให้จบสมบูรณ์ ให้ความรู้สึกเป็นเรื่องราว ไม่ใช่แค่วิเคราะห์เทคนิค อาชีพต้องตรงตามตำแหน่งเกตุที่ระบุมาเท่านั้น ห้ามเดาเองหรือใช้อาชีพ generic ยกเว้นเมื่อมีชาติก่อนเดิมของผู้ถามระบุมา ให้ยึดอาชีพ ยุค และประเทศตามชาติก่อนเดิม ห้ามขัดกัน`,
         messages: [{ role: 'user', content: `${ketuContext}
 
 natal chart ทั้งหมด:
@@ -408,7 +443,7 @@ ${planetDesc || `วันเกิด: ${day}/${month}/${year}`}
 [GREETING]
 ทักทายผู้ถาม 1-2 ประโยค
 [WHO]
-ชาติที่แล้วเป็นใคร — ต้องระบุอาชีพให้ตรงตาม Ketu ที่ระบุ อยู่ยุคไหน ประเทศแถวไหน 3-4 ประโยค
+ชาติที่แล้วเป็นใคร — ${prevWho ? 'ต้องตรงกับชาติก่อนเดิมที่ระบุไว้ (อาชีพ ยุค ประเทศเดิม)' : 'ต้องระบุอาชีพให้ตรงตาม Ketu ที่ระบุ อยู่ยุคไหน ประเทศแถวไหน'} 3-4 ประโยค
 [DAILY]
 ชีวิตประจำวันในชาตินั้นเป็นอย่างไร 3-4 ประโยค
 [PAIN]

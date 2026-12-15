@@ -192,6 +192,7 @@
 
   <div class="coin-box">
     <div class="coin-text" id="coinText">🪙 ใช้ 40 เหรียญต่อการวิเคราะห์</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px;line-height:1.6;">ถ้าเคยดูชาติก่อนของวันเกิดนี้ไว้แล้ว เราจะเล่าต่อเนื่องจากผลเดิมในประวัติของคุณค่ะ</div>
     <div class="coin-hint">เหรียญคงเหลือ: <span id="coinDisplay">—</span> เหรียญ</div>
   </div>
 
@@ -327,7 +328,7 @@ const HOUSE_ROLE = {
   12: ['ผู้พลัดพรากหรือผู้เสียสละให้กัน', 10]
 };
 
-const TAG_KEYS = ['GREETING','WHO','STORY','BOND','NOW','ADVICE'];
+const TAG_KEYS = ['GREETING','WHO','STORY','BOND','NOW','ADVICE','P1','P2'];
 const TAG_IDS  = { WHO:'secWho', STORY:'secStory', BOND:'secBond', NOW:'secNow', ADVICE:'secAdvice' };
 const PASTLIFE_TAGS = ['GREETING','WHO','DAILY','PAIN','CONFLICT','DEATH','KARMA'];
 
@@ -480,17 +481,24 @@ function tierOf(score) {
 }
 
 // ─── ดึงประวัติ pastlife ของวันเกิดเดียวกัน (เฉพาะวันเกิดที่ตรงกันเป๊ะ) ───
+// หาชาติก่อนเดิมของ "วันเกิดนี้" จากประวัติของบัญชีตัวเอง (ทั้งผลเดี่ยวและผลคู่) ล่าสุดก่อน
 async function findPastlifeHistory(p) {
   try {
     const q = query(collection(db, 'users', currentUser.uid, 'readings'), orderBy('createdAt', 'desc'), limit(80));
     const snap = await getDocs(q);
-    const prefix = `${p.day}/${p.month}/${p.year} —`;
+    const dob = `${p.day}/${p.month}/${p.year}`;
+    const prefix = dob + ' —';
+    const mark = `(เกิด ${dob}):`;
     for (const d of snap.docs) {
       const r = d.data();
       if (r.type === 'ชาติก่อนเราเป็น' && typeof r.question === 'string' && r.question.startsWith(prefix)) {
-        const m = r.question.match(/เกตุราศี(\S*)/);
         const who = (parseDelimiter(r.result || '', PASTLIFE_TAGS).WHO || '').slice(0, 450);
-        if (who) return { ketuId: m ? m[1] : '', who };
+        if (who) return { who };
+      }
+      if (r.type === 'คู่ชาติก่อน' && typeof r.result === 'string' && r.result.includes(mark)) {
+        const line = r.result.split(/\r?\n/).find(l => l.includes(mark));
+        const who = line ? line.slice(line.indexOf(mark) + mark.length).trim().slice(0, 300) : '';
+        if (who) return { who };
       }
     }
   } catch (e) { console.error('history lookup:', e); }
@@ -588,6 +596,10 @@ ${facts}
 ชาตินี้ทั้งคู่ (ความสัมพันธ์แบบ${relation}) มาเจอกันเพื่อเรียนรู้อะไร 3-4 ประโยค
 [ADVICE]
 คำแนะนำเชิงบวกที่ทำได้จริงในชาตินี้ 3-4 ประโยค
+[P1]
+สรุปชาติก่อนของ ${p1.name} บรรทัดเดียว รูปแบบ: อาชีพ ... | ยุค ... | แถวประเทศ ... (ต้องตรงกับที่เล่าใน WHO)
+[P2]
+สรุปชาติก่อนของ ${p2.name} บรรทัดเดียว รูปแบบเดียวกัน
 ห้ามมีข้อความนอก tag`;
 
   try {
@@ -599,7 +611,7 @@ ${facts}
         service: 'pastlife-couple',
         model: 'claude-sonnet-4-6',
         max_tokens: 3500,
-        system: `คุณคือผู้เชี่ยวชาญโหราศาสตร์ไทยและเวทิกที่อ่านความสัมพันธ์ข้ามชาติของคนสองคน ตอบเป็นภาษาไทย เรียกผู้ถามว่า "คุณ" ต้องใช้ tag [GREETING][WHO][STORY][BOND][NOW][ADVICE] นำหน้าแต่ละ section เสมอ ห้ามใช้ markdown ห้ามใช้เลขไทย เขียนให้จบสมบูรณ์ ให้ความรู้สึกเป็นเรื่องราว กฎเหล็ก: ใช้บทบาทและข้อเท็จจริงจากสายสัมพันธ์ที่ระบบให้มาเท่านั้น ห้ามเดาเองนอกข้อมูล ห้ามเอาข้อมูลของคนหนึ่งไปใช้กับอีกคน ถ้ามีชาติก่อนเดิมของใครระบุมา ต้องไม่ขัดกับอาชีพ ยุค และประเทศนั้น ถ้าคะแนนต่ำให้บอกตรงๆ ว่าไม่ใช่คู่กรรมหนัก ไม่ต้องเล่าเกินจริง ห้ามทำนายความตายหรือโชคร้ายของคนจริงในชาตินี้ ห้ามชี้นำให้เลิกกันหรืออยู่ด้วยกัน ให้คำแนะนำเชิงบวกเท่านั้น`,
+        system: `คุณคือผู้เชี่ยวชาญโหราศาสตร์ไทยและเวทิกที่อ่านความสัมพันธ์ข้ามชาติของคนสองคน ตอบเป็นภาษาไทย เรียกผู้ถามว่า "คุณ" ต้องใช้ tag [GREETING][WHO][STORY][BOND][NOW][ADVICE][P1][P2] นำหน้าแต่ละ section เสมอ ห้ามใช้ markdown ห้ามใช้เลขไทย เขียนให้จบสมบูรณ์ ให้ความรู้สึกเป็นเรื่องราว กฎเหล็ก: ใช้บทบาทและข้อเท็จจริงจากสายสัมพันธ์ที่ระบบให้มาเท่านั้น ห้ามเดาเองนอกข้อมูล ห้ามเอาข้อมูลของคนหนึ่งไปใช้กับอีกคน ถ้ามีชาติก่อนเดิมของใครระบุมา ต้องไม่ขัดกับอาชีพ ยุค และประเทศนั้น ถ้าคะแนนต่ำให้บอกตรงๆ ว่าไม่ใช่คู่กรรมหนัก ไม่ต้องเล่าเกินจริง ห้ามทำนายความตายหรือโชคร้ายของคนจริงในชาตินี้ ห้ามชี้นำให้เลิกกันหรืออยู่ด้วยกัน ให้คำแนะนำเชิงบวกเท่านั้น`,
         messages: [{ role: 'user', content: userMsg }]
       })
     });
@@ -630,10 +642,17 @@ ${facts}
     const who = (parseDelimiter(fullText, TAG_KEYS).WHO || '').split(/[.!?。]|\s{2,}/)[0].slice(0, 140);
     lastShare = `💞 ชาติที่แล้วเราเป็นอะไรกัน? ความผูกพันข้ามชาติของเรา ${score}/100 (${tier.split(' — ')[0]})${who ? '\n' + who : ''}\nลองดูของคุณกับคนที่คุณรัก: https://www.mytarot.vip/pages/pastlife-couple`;
 
+    // เก็บสรุปชาติก่อนรายคนไว้ท้ายผล เพื่อให้ครั้งหน้า (ดูเดี่ยวหรือดูคู่กับคนอื่น) เล่าได้ตรงกัน
+    const pp = parseDelimiter(fullText, TAG_KEYS);
+    const oneLine = t => (t || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const cut = fullText.indexOf('[P1]');
+    let savedText = (cut === -1 ? fullText : fullText.slice(0, cut)).trim();
+    if (oneLine(pp.P1)) savedText += `\n[P1]\n${p1.name} (เกิด ${p1.day}/${p1.month}/${p1.year}): ${oneLine(pp.P1)}`;
+    if (oneLine(pp.P2)) savedText += `\n[P2]\n${p2.name} (เกิด ${p2.day}/${p2.month}/${p2.year}): ${oneLine(pp.P2)}`;
     await addDoc(collection(db, 'users', currentUser.uid, 'readings'), {
       type: 'คู่ชาติก่อน',
       question: `${p1.day}/${p1.month}/${p1.year} + ${p2.day}/${p2.month}/${p2.year} — ${score}/100`,
-      result: fullText,
+      result: savedText,
       createdAt: serverTimestamp()
     });
 
