@@ -150,7 +150,8 @@
   </div>
 
   <div class="coin-box">
-    <div class="coin-text">🪙 ใช้ 30 เหรียญต่อการวิเคราะห์</div>
+    <div class="coin-text" id="coinText">🪙 ใช้ 30 เหรียญต่อการวิเคราะห์</div>
+    <script>(function(){if(Date.now()<Date.parse('2026-12-23T23:59:59+07:00')){var t=document.getElementById('coinText');if(t)t.innerHTML='🎁 ดูฟรี 7 วัน (ถึง 23 ธ.ค.) · ปกติ 30 เหรียญ';}})();</script>
     <div class="coin-hint">เหรียญคงเหลือ: <span id="coinDisplay">—</span> เหรียญ</div>
   </div>
 
@@ -171,6 +172,10 @@
       <div class="followup-title">💬 มีคำถามเพิ่มเติมไหมคะ?</div>
       <textarea class="followup-input" id="followupInput" rows="2" placeholder="ถามเพิ่มเติมได้เลยนะคะ เช่น ชาติที่แล้วอยู่ที่ไหน?"></textarea>
       <button class="followup-btn" id="followupBtn" onclick="askFollowup()">ถามต่อ 🪙 5 เหรียญ</button>
+      <a href="/pages/thai-astro" style="display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(168,85,247,0.18),rgba(124,58,237,0.10));border:1px solid rgba(168,85,247,0.35);text-decoration:none;text-align:left;">
+        <div style="font-size:14px;font-weight:800;color:#e9d5ff;">🔯 อยากรู้ดวงชาตินี้ของคุณต่อไหมคะ?</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px;line-height:1.6;">ผูกลัคนา วางดาวตามคัมภีร์สุริยยาตร์ ฟรี ไม่ต้องใช้เหรียญ →</div>
+      </a>
     </div>
   </div>
 </div>

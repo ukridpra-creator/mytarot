@@ -1,7 +1,7 @@
 // pages/api/claude.js
 
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 
 if (!getApps().length) {
@@ -106,6 +106,11 @@ const SERVICE_COSTS = {
   "love-oracle-5": TIER.T30,
 };
 
+// บริการที่เปิดให้ดูฟรีถึงเวลาที่กำหนด (เวลาไทย)
+const FREE_UNTIL = {
+  pastlife: Date.parse('2026-12-23T23:59:59+07:00'),
+};
+
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 
 export const config = {
@@ -149,8 +154,12 @@ export default async function handler(req, res) {
   }
 
   const service = body.service;
-  const cost = SERVICE_COSTS[service];
-  if (cost === undefined) return res.status(400).json({ error: 'invalid_service' });
+  const baseCost = SERVICE_COSTS[service];
+  if (baseCost === undefined) return res.status(400).json({ error: 'invalid_service' });
+  // โปรโมชันดูฟรีช่วงเวลาจำกัด (หมดเวลาแล้วกลับไปคิดราคาปกติอัตโนมัติ)
+  const freeUntil = FREE_UNTIL[service];
+  const isFree = !!freeUntil && Date.now() < freeUntil;
+  const cost = isFree ? 0 : baseCost;
 
   const userRef = db.collection('users').doc(uid);
   let newBalance;
@@ -161,6 +170,12 @@ export default async function handler(req, res) {
       if (current < cost) throw new Error('insufficient_coins');
       const updated = current - cost;
       tx.set(userRef, { coins: updated }, { merge: true });
+      if (baseCost > 0) {
+        tx.set(db.collection('coin_ledger').doc(), {
+          uid, source: 'spend', service, coins: -cost, free: cost === 0, balanceAfter: updated,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
       return updated;
     });
   } catch (e) {

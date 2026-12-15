@@ -78,7 +78,7 @@ export default async function handler(req, res) {
       const dt = toJSDate(l.createdAt);
       return {
         source: l.source || 'other',
-        label: sourceLabelMap[l.source] || (l.source || 'อื่นๆ'),
+        label: l.source === 'spend' ? (l.free ? `🎁 ใช้ฟรี (โปร): ${l.service || 'ไม่ทราบ'}` : `🔮 ใช้เหรียญ: ${l.service || 'ไม่ทราบ'}`) : (sourceLabelMap[l.source] || (l.source || 'อื่นๆ')),
         coins: l.coins || 0,
         createdAt: dt ? dt.toISOString() : null,
       };
