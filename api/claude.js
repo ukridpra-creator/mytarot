@@ -69,6 +69,7 @@ const SERVICE_COSTS = {
   "nakshatras": TIER.T19,
   "vedic": TIER.T49,
   "pastlife": TIER.T30,
+  "pastlife-couple": TIER.T40,
   "challenge": TIER.T20,
   "seven": TIER.T39,
   "triwai": TIER.T19,

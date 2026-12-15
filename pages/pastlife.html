@@ -18,6 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/checkin.js"></script>
+  <script src="../js/thai-astro-engine.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="../js/track.js"></script>
   <style>
@@ -172,6 +173,10 @@
       <div class="followup-title">💬 มีคำถามเพิ่มเติมไหมคะ?</div>
       <textarea class="followup-input" id="followupInput" rows="2" placeholder="ถามเพิ่มเติมได้เลยนะคะ เช่น ชาติที่แล้วอยู่ที่ไหน?"></textarea>
       <button class="followup-btn" id="followupBtn" onclick="askFollowup()">ถามต่อ 🪙 5 เหรียญ</button>
+      <a href="/pages/pastlife-couple" style="display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(244,114,182,0.18),rgba(168,85,247,0.10));border:1px solid rgba(244,114,182,0.35);text-decoration:none;text-align:left;">
+        <div style="font-size:14px;font-weight:800;color:#fbcfe8;">💞 ชาติที่แล้วเราเป็นอะไรกัน?</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px;line-height:1.6;">ใส่วันเกิดของคุณกับอีกคน ดูว่าเคยเป็นคู่กรรมกันไหม →</div>
+      </a>
       <a href="/pages/thai-astro" style="display:block;margin-top:14px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(168,85,247,0.18),rgba(124,58,237,0.10));border:1px solid rgba(168,85,247,0.35);text-decoration:none;text-align:left;">
         <div style="font-size:14px;font-weight:800;color:#e9d5ff;">🔯 อยากรู้ดวงชาตินี้ของคุณต่อไหมคะ?</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px;line-height:1.6;">ผูกลัคนา วางดาวตามคัมภีร์สุริยยาตร์ ฟรี ไม่ต้องใช้เหรียญ →</div>
@@ -181,7 +186,7 @@
 </div>
 
 <!-- LEARN LINKS -->
-<div class="learn-links" style="max-width:480px;margin:28px auto 0;padding:0 20px;"><div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);">📚 อ่านเพิ่มเติมในห้องเรียน</div><a href="/learn/pastlife" style="display:block;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#d8c9ff;font-size:14px;text-decoration:none;">ชาติก่อนเราเป็นใคร →</a></div>
+<div class="learn-links" style="max-width:480px;margin:28px auto 0;padding:0 20px;"><div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);">📚 อ่านเพิ่มเติมในห้องเรียน</div><a href="/learn/pastlife" style="display:block;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#d8c9ff;font-size:14px;text-decoration:none;">ชาติก่อนเราเป็นใคร →</a><a href="/pages/pastlife-couple" style="display:block;padding:10px 12px;margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#d8c9ff;font-size:14px;text-decoration:none;">ชาติที่แล้วเราเป็นอะไรกัน (ดูเป็นคู่) →</a></div>
 
 <nav class="bottom-nav">
   <div class="nav-item" onclick="window.location.href='../index.html'"><span>🏠</span><span>หน้าหลัก</span></div>
@@ -344,38 +349,30 @@ window.startReading = async function() {
   resultBox.classList.add('show');
   setTimeout(() => resultBox.scrollIntoView({ behavior:'smooth' }), 100);
 
-  // ─── ดึงตำแหน่งดาวจาก /api/western ───
+  // ─── คำนวณตำแหน่งดาวด้วยเอนจินสุริยยาตร์ (ระบบไทย/นิรายนะ ในเบราว์เซอร์ ไม่เรียก API) ───
   let ketuSign = '';
+  let ketuSignTh = '';
   let ketuHouse = '';
   let saturnSign = '';
   let planetDesc = '';
 
   try {
-    const idToken = await currentUser.getIdToken();
-    const apiRes = await fetch('/api/western', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
-      body: JSON.stringify({ year, month, day, hour, minute, lat, lng })
-    });
-    const apiData = await apiRes.json();
-    if (apiData.data?.planets) {
-      const SIGN_TH = { aries:'เมษ', taurus:'พฤษภ', gemini:'เมถุน', cancer:'กรกฎ', leo:'สิงห์', virgo:'กันย์', libra:'ตุลย์', scorpio:'พิจิก', sagittarius:'ธนู', capricorn:'มังกร', aquarius:'กุมภ์', pisces:'มีน' };
-      const PLANET_TH = { sun:'อาทิตย์', moon:'จันทร์', mercury:'พุธ', venus:'ศุกร์', mars:'อังคาร', jupiter:'พฤหัส', saturn:'เสาร์', 'true node':'ราหู', 'mean node':'ราหู', 'south node':'เกตุ' };
-
-      planetDesc = apiData.data.planets.map(p =>
-        `${PLANET_TH[p.id] || p.name}: ${SIGN_TH[p.sign_id] || p.sign} เรือน ${p.house}${p.retrograde ? ' (ถอยหลัง)' : ''}`
-      ).join('\n');
-
-      // หาเกตุและเสาร์
-      const ketu = apiData.data.planets.find(p => p.id === 'south node' || p.id === 'true node' && p.name?.toLowerCase().includes('south'));
-      const saturn = apiData.data.planets.find(p => p.id === 'saturn');
-      if (ketu) {
-        ketuSign = ketu.sign_id || '';
-        ketuHouse = ketu.house || '';
-      }
-      if (saturn) saturnSign = SIGN_TH[saturn.sign_id] || saturn.sign || '';
-    }
-  } catch(e) { console.error('western api error:', e); }
+    const SIGN_IDS = ['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
+    const PLANET_TH = { sun:'อาทิตย์', moon:'จันทร์', mars:'อังคาร', mercury:'พุธ', jupiter:'พฤหัส', venus:'ศุกร์', saturn:'เสาร์', rahu:'ราหู', ketu:'เกตุ' };
+    const hasTime = document.getElementById('inHour').value !== '';
+    const input = { year, month, day };
+    if (hasTime) { input.hour = hour; input.minute = minute; }
+    const chart = ThaiAstro.natalChart(input);
+    const bd = chart.bodies;
+    const houseOfBody = (b) => (chart.lagna ? ThaiAstro.houseOf(b.sign, chart.lagna.sign).order : '');
+    planetDesc = Object.keys(PLANET_TH).filter(k => bd[k]).map(k =>
+      `${PLANET_TH[k]}: ${ThaiAstro.SIGNS[bd[k].sign]}${chart.lagna ? ' เรือน ' + houseOfBody(bd[k]) : ''}`
+    ).join('\n');
+    ketuSign = SIGN_IDS[bd.ketu.sign];
+    ketuSignTh = ThaiAstro.SIGNS[bd.ketu.sign];
+    ketuHouse = houseOfBody(bd.ketu);
+    saturnSign = ThaiAstro.SIGNS[bd.saturn.sign];
+  } catch(e) { console.error('thai astro engine error:', e); }
 
   // ─── สร้าง Ketu context ───
   let ketuContext = '';
@@ -383,7 +380,7 @@ window.startReading = async function() {
     const k = KETU_CAREER[ketuSign];
     ketuContext = `
 ข้อมูลสำคัญสำหรับการวิเคราะห์ชาติก่อน:
-- เกตุ (Ketu) อยู่ราศี${ketuSign} เรือน ${ketuHouse}
+- เกตุ (Ketu) อยู่ราศี${ketuSignTh}${ketuHouse ? ' เรือน ' + ketuHouse : ''}
 - อาชีพชาติก่อนตามหลัก Vedic: ${k.career}
 - บุคลิกที่ติดมา: ${k.trait}
 - เสาร์ (กรรมเก่า) อยู่ราศี${saturnSign}
@@ -452,7 +449,7 @@ ${planetDesc || `วันเกิด: ${day}/${month}/${year}`}
 
     await addDoc(collection(db, 'users', currentUser.uid, 'readings'), {
       type: 'ชาติก่อนเราเป็น',
-      question: `${day}/${month}/${year} — เกตุราศี${ketuSign}`,
+      question: `${day}/${month}/${year} — เกตุราศี${ketuSignTh}`,
       result: fullText,
       createdAt: serverTimestamp()
     });

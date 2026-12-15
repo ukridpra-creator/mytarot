@@ -789,6 +789,11 @@
 <priority>0.7</priority>
 </url>
 <url>
+<loc>https://www.mytarot.vip/pages/pastlife-couple</loc>
+<changefreq>weekly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
 <loc>https://www.mytarot.vip/pages/deity</loc>
 <changefreq>weekly</changefreq>
 <priority>0.7</priority>
@@ -2071,6 +2076,12 @@
 <url>
 <loc>https://www.mytarot.vip/learn/pastlife-signs</loc>
 <lastmod>2026-11-16</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://www.mytarot.vip/learn/karmic-couple</loc>
+<lastmod>2026-12-16</lastmod>
 <changefreq>monthly</changefreq>
 <priority>0.7</priority>
 </url>
