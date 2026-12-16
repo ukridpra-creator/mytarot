@@ -50,6 +50,9 @@ function getThaiLunarDate(inputDate) {
 
   for (var i = beginYear; i <= checkYear + 1; i++) {
     var isAtikamas = (xlmod(((i - 78) - 0.45222), 2.7118886) < 1) ? 1 : 0;
+    // ปีที่สูตรให้ผลเลื่อนไป 1 ปี เทียบกับปฏิทินจริง: อธิกมาสคือ 2536 และ 2555 (ไม่ใช่ 2537, 2556)
+    if (i === 1993 || i === 2012) isAtikamas = 1;
+    if (i === 1994 || i === 2013) isAtikamas = 0;
     var isAtikawan = arrAtikawanY.includes(i + 543) ? 1 : 0;
     var dayInYear = 354;
     if (isAtikamas) dayInYear = 384;
@@ -106,22 +109,59 @@ function getThaiLunarDate(inputDate) {
     if (result) break;
   }
 
+  if (!result && targetJD < beginJD) return getThaiLunarDateEarly(targetJD);
   return result || { text: 'ไม่พบข้อมูล' };
 }
 
-// ─── เทส ───
-var tests = [
-  { date: '2024-04-15', expect: 'ขึ้น 7 ค่ำ เดือน 5' },
-  { date: '2024-01-01', expect: 'แรม 10 ค่ำ เดือน 12' },
-  { date: '2024-12-31', expect: '?' },
-  { date: '1990-01-15', expect: '?' },
-  { date: '1990-09-25', expect: '?' },
-  { date: '2000-04-13', expect: '?' },
-  { date: '2024-06-22', expect: '?' },
-];
+// ─── สำหรับวันเกิดก่อน 3 ธ.ค. 2499 (ก่อนจุดเริ่มของตารางด้านบน) ───
+// หาวันเริ่มเดือนจากวันจันทร์ดับทางดาราศาสตร์ แล้วนับเดือนถอยหลังจากเดือนอ้ายปี 2500
+// ใช้สูตรอธิกมาสเดียวกับด้านบน วันขึ้นแรมอาจคลาดจากปฏิทินหลวงได้ราว 1 วัน
+function getThaiLunarDateEarly(targetJD) {
+  function xlmod(a, b) { return a - b * Math.floor(a / b); }
+  function isAtikamas(i) { return xlmod(((i - 78) - 0.45222), 2.7118886) < 1; }
+  // วันจันทร์ดับ (Meeus) คืนค่า JD เวลาไทย
+  function newMoonJD(k) {
+    var T = k / 1236.85, r = Math.PI / 180;
+    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T;
+    var M  = (2.5534 + 29.10535670 * k) * r;
+    var Mp = (201.5643 + 385.81693528 * k) * r;
+    var F  = (160.7108 + 390.67050284 * k) * r;
+    jde += -0.40720 * Math.sin(Mp) + 0.17241 * Math.sin(M) + 0.01608 * Math.sin(2 * Mp)
+         + 0.01039 * Math.sin(2 * F) + 0.00739 * Math.sin(Mp - M) - 0.00514 * Math.sin(Mp + M)
+         + 0.00208 * Math.sin(2 * M) - 0.00111 * Math.sin(Mp - 2 * F);
+    return jde + 7 / 24;
+  }
+  // วันขึ้น 1 ค่ำ = วันถัดจากวันจันทร์ดับ (เลขวันจูเลียนแบบวันปฏิทิน)
+  // ปฏิทินไทยเป็นแบบคำนวณล่วงหน้า วันขึ้น 1 ค่ำ จึงคลาดจากจันทร์ดับจริงได้ 1-2 วัน
+  function monthStart(k) { var t = newMoonJD(k) + 0.5; return Math.floor(t) + ((t % 1) >= 0.5 ? 1 : 0); }
 
-tests.forEach(function(t) {
-  var r = getThaiLunarDate(t.date);
-  var ok = t.expect === '?' ? '' : (r.text.trim() === t.expect.trim() ? ' ✅' : ' ❌ (expect: ' + t.expect + ')');
-  console.log(t.date + ' → ' + r.text + ok);
-});
+  var anchorJD = 2435811; // 3 ธ.ค. 2499 = ขึ้น 1 ค่ำ เดือนอ้าย
+  var k0 = Math.round((anchorJD - 2451550.09766) / 29.530588861);
+  while (monthStart(k0) > anchorJD) k0--;
+  while (monthStart(k0 + 1) <= anchorJD) k0++;
+
+  var k = k0, year = 1957;
+  for (var guard = 0; guard < 200; guard++) {
+    year--;
+    var ati = isAtikamas(year);
+    var labels = ati ? [1,2,3,4,5,6,7,8,8,9,10,11,12] : [1,2,3,4,5,6,7,8,9,10,11,12];
+    var first = k - labels.length;           // เดือนอ้ายของปีจันทรคตินี้
+    if (monthStart(first) <= targetJD) {
+      for (var j = labels.length - 1; j >= 0; j--) {
+        var st = monthStart(first + j);
+        if (st <= targetJD) {
+          var d = targetJD - st + 1;
+          var waxing = d <= 15;
+          var dn = waxing ? d : d - 15;
+          var dbl = (ati && j === 8) ? 'หลัง' : '';
+          return {
+            waxing: waxing, day: dn, month: labels[j], monthDouble: dbl, approx: true,
+            text: (waxing ? 'ขึ้น ' : 'แรม ') + dn + ' ค่ำ เดือน ' + labels[j] + (dbl ? ' ' + dbl : '') + ' (โดยประมาณ)'
+          };
+        }
+      }
+    }
+    k = first;
+  }
+  return { text: 'ไม่พบข้อมูล' };
+}
