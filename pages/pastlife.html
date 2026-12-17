@@ -431,6 +431,7 @@ window.startReading = async function() {
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
       body: JSON.stringify({
         service: 'pastlife',
+        canon: { p1: `${day}/${month}/${year}` },
         model: 'claude-sonnet-4-6',
         max_tokens: 4000,
         system: `คุณคือผู้เชี่ยวชาญโหราศาสตร์ Vedic ที่อ่านชาติที่แล้วจากตำแหน่งเกตุ (Ketu) ราหู (Rahu) และเสาร์ (Saturn) ตอบเป็นภาษาไทย เรียกผู้ถามว่า "คุณ" ต้องใช้ tag [GREETING][WHO][DAILY][PAIN][CONFLICT][DEATH][KARMA] นำหน้าแต่ละ section เสมอ ห้ามใช้ markdown ห้ามใช้เลขไทย เขียนให้จบสมบูรณ์ ให้ความรู้สึกเป็นเรื่องราว ไม่ใช่แค่วิเคราะห์เทคนิค อาชีพต้องตรงตามตำแหน่งเกตุที่ระบุมาเท่านั้น ห้ามเดาเองหรือใช้อาชีพ generic ยกเว้นเมื่อมีชาติก่อนเดิมของผู้ถามระบุมา ให้ยึดอาชีพ ยุค และประเทศตามชาติก่อนเดิม ห้ามขัดกัน`,
